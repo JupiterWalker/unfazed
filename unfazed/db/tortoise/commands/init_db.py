@@ -6,6 +6,7 @@ from aerich.enums import Color
 from click import Option, secho
 
 from unfazed.command import BaseCommand
+from unfazed.db.sharding import ShardingMigrator
 
 
 class Command(BaseCommand):
@@ -45,8 +46,15 @@ class Command(BaseCommand):
         dirname = Path(location, app)
         try:
             await aerich_cmd.init_db(safe)
+            synced = await ShardingMigrator.sync_all_shards(safe=True)
             secho(f"Success create app migrate location {dirname}", fg=Color.green)
             secho(f'Success generate schema for app "{app}"', fg=Color.green)
+            if synced:
+                for model_name, tables in synced.items():
+                    secho(
+                        f"Synced shard tables for {model_name}: {', '.join(tables)}",
+                        fg=Color.green,
+                    )
         except FileExistsError:
             return secho(
                 f"Inited {app} already, or delete {dirname} and try again.",

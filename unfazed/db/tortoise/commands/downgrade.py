@@ -7,6 +7,7 @@ from aerich.enums import Color
 from click import Option, secho
 
 from unfazed.command import BaseCommand
+from unfazed.db.sharding import ShardingMigrator
 
 
 class Command(BaseCommand):
@@ -29,9 +30,9 @@ class Command(BaseCommand):
                 show_default=True,
             ),
             Option(
-                ["--detele", "-d"],
+                ["--delete", "-d"],
                 help="Delete the version.",
-                type=str,
+                type=bool,
                 show_default=True,
                 default=True,
             ),
@@ -52,5 +53,15 @@ class Command(BaseCommand):
             files = await aerich_cmd.downgrade(version, delete)
         except DowngradeError as e:
             return secho(str(e), fg=Color.yellow)
+
+        synced = await ShardingMigrator.sync_all_shards(safe=True)
+
         for file in files:
             secho(f"Success downgrade {file}", fg=Color.green)
+
+        if synced:
+            for model_name, tables in synced.items():
+                secho(
+                    f"Synced shard tables for {model_name}: {', '.join(tables)}",
+                    fg=Color.green,
+                )

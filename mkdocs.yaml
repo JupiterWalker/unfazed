@@ -23,6 +23,7 @@ nav:
     - Lifespan: features/lifespan.md
     - Command: features/command.md
     - ORM: features/tortoise-orm.md
+    - Sharding: features/sharding.md
     - Serializer: features/serializer.md
     - Request: features/request.md
     - Response: features/response.md
@@ -98,6 +99,7 @@ plugins:
             Lifespan: 生命周期
             Command: 命令行
             ORM: ORM
+            Sharding: 分表
             Serializer: 序列化器
             Request: 请求
             Response: 响应

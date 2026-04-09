@@ -5,6 +5,7 @@ from aerich.enums import Color
 from click import Option, secho
 
 from unfazed.command import BaseCommand
+from unfazed.db.sharding import ShardingMigrator
 
 
 class Command(BaseCommand):
@@ -38,9 +39,17 @@ class Command(BaseCommand):
         aerich_cmd = AerichCommand(db_conf, location=location)
         await aerich_cmd.init()
         migrated = await aerich_cmd.upgrade(run_in_transaction=transaction)
+        synced = await ShardingMigrator.sync_all_shards(safe=True)
 
         if not migrated:
             secho("No upgrade items found", fg=Color.yellow)
         else:
             for version_file in migrated:
                 secho(f"Success upgrade {version_file}", fg=Color.green)
+
+        if synced:
+            for model_name, tables in synced.items():
+                secho(
+                    f"Synced shard tables for {model_name}: {', '.join(tables)}",
+                    fg=Color.green,
+                )
